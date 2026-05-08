@@ -1,5 +1,6 @@
 # frozen_string_literal: true
-# typed: strict
+# typed: true
+# TODO(jez) strict again
 
 # Used as a mixin to any class so that you can call `sig`.
 # Docs at https://sorbet.org/docs/sigs

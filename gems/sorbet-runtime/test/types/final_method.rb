@@ -300,6 +300,10 @@ class Opus::Types::Test::FinalMethodTest < Critic::Unit::UnitTest
     err = assert_raises(RuntimeError) do
       Class.new do
         include m
+        # TODO(jez) Even though `sig` is not defined here, we still need the
+        # `method_added`/`singleton_method_added` hooks here.
+        #
+        # Right now, they're stuck on the singleton class of `m`, which is final.
         def foo; end
       end
     end

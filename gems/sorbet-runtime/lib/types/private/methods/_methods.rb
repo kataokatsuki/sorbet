@@ -214,6 +214,7 @@ module T::Private::Methods
     end
     T::Private::DeclState.current.reset!
 
+    # TODO(jez) We might be able to delete this now?
     if method_name == :method_added || method_name == :singleton_method_added
       raise(
         "Putting a `sig` on `#{method_name}` is not supported" \

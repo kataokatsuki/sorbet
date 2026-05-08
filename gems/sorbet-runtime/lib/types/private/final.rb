@@ -37,6 +37,7 @@ module T::Private::Final
     mod.extend(mod.is_a?(Class) ? NoInherit : NoIncludeExtend)
     mark_as_final_module(mod)
     mark_as_final_module(mod.singleton_class)
+    # TODO(jez) This is probably a hack, see TODO in test
     mod.extend(T::Sig)
   end
 
