@@ -67,6 +67,19 @@ vector<ast::ExpressionPtr> MixinEncryptedProp::run(core::MutableContext ctx, ast
 
     vector<ast::ExpressionPtr> stats;
 
+    // Emit a Magic.encrypted_prop(...) call to keep the original args in the tree
+    {
+        ast::Send::ARGS_store args;
+        auto numNonBlockArgs = send->numNonBlockArgs();
+        for (uint16_t i = 0; i < numNonBlockArgs; i++) {
+            args.emplace_back(std::move(send->getNonBlockArg(i)));
+        }
+        ast::Send::Flags flags;
+        flags.isRewriterSynthesized = true;
+        stats.emplace_back(ast::MK::Send(loc, ast::MK::Self(loc), core::Names::encryptedProp(),
+                                         loc.copyWithZeroLength(), send->numPosArgs(), std::move(args), flags));
+    }
+
     // Compute the getters
 
     stats.emplace_back(ast::MK::Sig(loc, {}, mkNilableString(loc)));
