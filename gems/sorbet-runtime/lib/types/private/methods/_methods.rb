@@ -355,7 +355,7 @@ module T::Private::Methods
          # inside `class << self`, and
          hook_mod.singleton_class != current_declaration.mod &&
          # on `self` at the top level of a file
-         current_declaration.mod != TOP_SELF
+         current_declaration.mod != T::Sig::Private::TOP_SELF
         raise "A method (#{method_name}) is being added on a different class/module (#{hook_mod}) than the " \
               "last call to `sig` (#{current_declaration.mod}). Make sure each call " \
               "to `sig` is immediately followed by a method definition on the same " \
@@ -550,8 +550,3 @@ module T::Private::Methods
     end
   end
 end
-
-# This has to be here, and can't be nested inside `T::Private::Methods`,
-# because the value of `self` depends on lexical (nesting) scope, and we
-# specifically need a reference to the file-level self, i.e. `main:Object`
-T::Private::Methods::TOP_SELF = self
