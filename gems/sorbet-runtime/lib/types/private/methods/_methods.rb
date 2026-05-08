@@ -57,8 +57,6 @@ module T::Private::Methods
   end
 
   private_class_method def self._declare_sig_internal(mod, loc, arg, raw: false, &blk)
-    install_hooks(mod)
-
     if T::Private::DeclState.current.active_declaration
       T::Private::DeclState.current.reset!
       raise "You called sig twice without declaring a method in between"
@@ -500,7 +498,6 @@ module T::Private::Methods
       end
       # Side-effectfully initialize the value if it's not already there
       @modules_with_final[target]
-      install_hooks(target)
       return
     end
 
@@ -551,52 +548,6 @@ module T::Private::Methods
       end
       @old_hooks = [old_included, old_extended, old_inherited]
     end
-  end
-
-  module MethodHooks
-    def method_added(name)
-      ::T::Private::Methods._on_method_added(T.unsafe(self), T.unsafe(self), name)
-      super(name)
-    end
-  end
-
-  module SingletonMethodHooks
-    def singleton_method_added(name)
-      ::T::Private::Methods._on_method_added(T.unsafe(self), singleton_class, name)
-      super(name)
-    end
-  end
-
-  def self.install_hooks(mod)
-    return if @installed_hooks.include?(mod)
-    @installed_hooks[mod] = true
-
-    if mod == TOP_SELF
-      # self at the top-level of a file is weirdly special in Ruby
-      # The Ruby VM on startup creates an `Object.new` and stashes it.
-      # Unlike when we're using sig inside a module, `self` is actually a
-      # normal object, not an instance of Module.
-      #
-      # Thus we can't ask things like mod.singleton_class? (since that's
-      # defined only on Module, not on Object) and even if we could, the places
-      # where we need to install the hooks are special.
-      mod.extend(SingletonMethodHooks) # def self.foo; end (at top level)
-      Object.extend(MethodHooks)       # def foo; end      (at top level)
-      return
-    end
-
-    # See https://github.com/sorbet/sorbet/pull/3964 for an explanation of why this
-    # check (which theoretically should not be needed) is actually needed.
-    if !mod.is_a?(Module)
-      return
-    end
-
-    if mod.singleton_class?
-      mod.include(SingletonMethodHooks)
-    else
-      mod.extend(MethodHooks)
-    end
-    mod.extend(SingletonMethodHooks)
   end
 end
 

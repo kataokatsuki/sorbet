@@ -37,7 +37,7 @@ module T::Private::Final
     mod.extend(mod.is_a?(Class) ? NoInherit : NoIncludeExtend)
     mark_as_final_module(mod)
     mark_as_final_module(mod.singleton_class)
-    T::Private::Methods.install_hooks(mod)
+    mod.extend(T::Sig)
   end
 
   def self.final_module?(mod)
